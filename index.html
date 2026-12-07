@@ -346,10 +346,14 @@ if(started&&!paused){
  const steerTarget=turn*(.95-Math.min(velocity/65,.42));
  steer=THREE.MathUtils.damp(steer,steerTarget,turn?4.8:3.0,dt);
  const grip=THREE.MathUtils.clamp(velocity/8,0,1);
- yaw=THREE.MathUtils.damp(yaw,steer*grip*.42,2.1,dt);
- offset=THREE.MathUtils.clamp(offset+yaw*velocity*dt,-5.4,5.4);
+ // Steering input drives both the steering-wheel animation and the vehicle's heading.
+ yaw=THREE.MathUtils.damp(yaw,steer*.42,3.2,dt);
+ // Lateral displacement follows the heading, so the road visibly moves relative to the cockpit.
+ offset=THREE.MathUtils.clamp(offset+Math.sin(yaw)*velocity*dt*.48,-5.4,5.4);
  verticalBob=Math.sin(clock.elapsedTime*velocity*.22)*Math.min(velocity*.0015,.035);
- wheel.rotation.z=-steer*.78;cockpit.position.y=verticalBob;exteriorWheels.forEach(w=>{w.pivot.rotation.x+=velocity*dt*1.8});
+ wheel.rotation.z=THREE.MathUtils.damp(wheel.rotation.z,-steer*.92,10,dt);
+ cockpit.position.x=offset;cockpit.position.y=verticalBob;
+ exteriorWheels.forEach(w=>{w.pivot.rotation.x+=velocity*dt*1.8;if(w.front)w.pivot.rotation.y=-steer*.48});
  const flow=velocity*dt;if(gas&&speed>35&&Math.random()<dt*.22)playOneShot(turboSound);if(engineOsc&&audioContext){engineOsc.frequency.setTargetAtTime(48+velocity*13,audioContext.currentTime,.08);engineGain.gain.setTargetAtTime((Number(savedSettings.volume??70)/100)*(.012+velocity/48*.035),audioContext.currentTime,.12)}
  for(const car of traffic){car.position.z+=flow*.72;if(car.position.z>14){car.position.z=-390-Math.random()*100;car.position.x=[-4.1,4.1,-2,2][Math.floor(Math.random()*4)]}}
  for(const d of dashes){d.position.z+=flow;if(d.position.z>15)d.position.z=-510}
@@ -362,7 +366,7 @@ if(started&&!paused){
  document.querySelector('#leftLamp').classList.toggle('on',indicator===-1&&active);document.querySelector('#rightLamp').classList.toggle('on',indicator===1&&active);document.querySelector('#wiperLamp').classList.toggle('on',wipersOn);document.querySelector('#lightLamp').classList.toggle('on',lightsOn)
 }
 document.querySelector('#speedValue').textContent=Math.round(speed);document.querySelector('#gearValue').textContent=speed<1?'N':speed<35?'1':speed<65?'2':speed<100?'3':speed<135?'4':'5';drawDash();const gearNow=speed<1?'N':speed<35?'1':speed<65?'2':speed<100?'3':speed<135?'4':'5';if(started&&!paused&&gearNow!==lastGear&&lastGear!=='N'){playOneShot(gearSound)}lastGear=gearNow;
-if(camMode===0){camera.position.set(offset*.12-.30,1.39+verticalBob,1.35);camera.lookAt(offset*.12+yaw*.18-.12,1.10+verticalBob,-13);cockpit.visible=true;playerCar.visible=false}else{camera.position.set(offset-yaw*1.2,3.15,7.8);camera.lookAt(offset,.8,-1.2);cockpit.visible=false;playerCar.visible=true;playerCar.position.set(offset,verticalBob,0);playerCar.rotation.y=-yaw*.18;exteriorWheels.forEach(w=>{if(w.front)w.pivot.rotation.y=-steer*.42})}
+if(camMode===0){camera.position.set(offset-.30,1.39+verticalBob,1.35);camera.lookAt(offset+Math.sin(yaw)*12,1.10+verticalBob,-13);cockpit.visible=true;playerCar.visible=false}else{camera.position.set(offset-yaw*1.2,3.15,7.8);camera.lookAt(offset+Math.sin(yaw)*3,.8,-1.2);cockpit.visible=false;playerCar.visible=true;playerCar.position.set(offset,verticalBob,0);playerCar.rotation.y=-yaw;exteriorWheels.forEach(w=>{if(w.front)w.pivot.rotation.y=-steer*.48})}
 renderer.render(scene,camera)}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
