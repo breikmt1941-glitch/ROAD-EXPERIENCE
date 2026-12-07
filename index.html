@@ -31,6 +31,7 @@
 <div id="start"><div class="panel"><div class="kicker">DRIVING SIMULATION · BUILD 01</div><h1>ROAD EXPERIENCE</h1><p>Небольшая поездка от первого лица. Устройтесь за рулём, следите за дорогой и проверяйте системы автомобиля.</p><button class="startbtn" id="startButton">НАЧАТЬ ПОЕЗДКУ →</button><div class="keys"><div><b>W / ↑</b> Газ</div><div><b>S / ↓</b> Тормоз</div><div><b>A / D</b> Рулевое управление</div><div><b>Q / E</b> Поворотники</div><div><b>R</b> Дворники</div><div><b>L</b> Фары</div><div><b>C</b> Камера</div><div><b>ESC</b> Пауза</div></div></div></div>
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const root=document.querySelector('#game');
 const loadbar=document.querySelector('#loadbar'),loadcaption=document.querySelector('#loadcaption');
 let loadProgress=0;const loadTimer=setInterval(()=>{loadProgress=Math.min(92,loadProgress+Math.random()*9+3);loadbar.style.width=loadProgress+'%';loadcaption.textContent=loadProgress<35?'LOADING ENVIRONMENT':loadProgress<70?'INITIALIZING VEHICLE SYSTEMS':'OPTIMIZING GRAPHICS'},110);
@@ -93,6 +94,24 @@ for(const x of [-.99,.99])for(const z of [-1.42,1.42]){
  const arch=new THREE.Mesh(new THREE.TorusGeometry(.43,.065,8,32,Math.PI),carPaint);arch.rotation.z=Math.PI;arch.position.y=.04;arch.scale.set(1.08,1.08,1);playerCar.add(arch);arch.position.x=x;arch.position.z=z;
 }
 const roofTrim=pbox(1.56,.055,.12,silver,0,1.57,-.9);
+
+const proceduralFallback=[...playerCar.children];
+let realCarLoaded=false;
+const realCarLoader=new GLTFLoader();
+const realCarAssetUrl='https://cdn.mint.gg/owned-artifacts/a60a5a2cef62fb81063937cdadca51d8dce06bd6f2336c466f22bbfd9282a922';
+realCarLoader.load(realCarAssetUrl,gltf=>{
+ const model=gltf.scene;
+ model.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ // Asset is Y-up with its long axis along Z. Normalize to a 4.35 m vehicle length.
+ const scale=4.35/Math.max(size.z,.001);model.scale.setScalar(scale);
+ model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.envMapIntensity=1.1}}});
+ for(const child of proceduralFallback)playerCar.remove(child);
+ playerCar.add(model);realCarLoaded=true;
+ console.info('Realistic CC0 vehicle model loaded',size.toArray());
+},undefined,error=>{console.warn('External car model unavailable; using built-in fallback',error)});
+
 
 box(cockpit,2.25,.12,.82,leather,0,.48,-.25);
 box(cockpit,2.05,.10,.92,mat(0x202a32,.38,.55),0,.43,-1.02);
