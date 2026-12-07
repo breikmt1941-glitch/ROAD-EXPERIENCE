@@ -1,0 +1,47 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Windows application
+        run: npm run dist
+
+      - name: Upload build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROAD-EXPERIENCE-Windows
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish latest EXE release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: ROAD EXPERIENCE — Latest Windows Build
+          target_commitish: main
+          files: release/*.exe
+          overwrite_files: true
+          make_latest: true
+          fail_on_unmatched_files: true
