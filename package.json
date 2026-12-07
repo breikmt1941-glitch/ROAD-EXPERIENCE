@@ -1,6 +1,6 @@
 {
   "name": "road-experience",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "private": true,
   "description": "First-person driving simulator",
   "main": "electron/main.cjs",
