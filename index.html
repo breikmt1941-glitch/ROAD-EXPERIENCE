@@ -16,16 +16,43 @@
 .kicker{font-size:10px;letter-spacing:5px;color:#73c9ef}.panel h1{font-size:42px;letter-spacing:3px;font-weight:300;margin:15px 0 8px}.panel p{color:#9bb0c2;font-size:14px;line-height:1.6}.startbtn{margin-top:22px;border:1px solid #78d7ff;background:#54c9f51a;color:#dff7ff;padding:14px 25px;letter-spacing:3px;font-size:11px;cursor:pointer}.startbtn:hover{background:#54c9f544}.keys{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:25px;color:#91a7b9;font-size:11px}.keys b{color:#e4f5ff;font-weight:500;display:inline-block;min-width:40px}
 #loading{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#183449,#050a10 72%);transition:opacity .55s ease,visibility .55s ease}#loading.done{opacity:0;visibility:hidden}.loadbox{width:min(440px,calc(100% - 44px));text-align:center}.loadbrand{font-size:11px;letter-spacing:7px;color:#8fdcff}.loadtitle{font-size:34px;font-weight:200;letter-spacing:5px;margin:18px 0 28px}.loadtrack{height:2px;background:#ffffff20;overflow:hidden}.loadbar{height:100%;width:0;background:#7cddff;box-shadow:0 0 18px #65d8ff;transition:width .25s}.loadcaption{font-size:10px;letter-spacing:3px;color:#7f9caf;margin-top:14px}#toast{position:absolute;top:85px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:#b9eaff;opacity:0;transition:opacity .2s}
 @media(max-width:650px){.panel{padding:26px}.panel h1{font-size:30px}.speednum{font-size:54px}#help{display:none}.top{top:12px;left:12px}.speednum{font-size:50px}#status{left:12px;bottom:12px;gap:4px}.lamp{padding:7px;font-size:9px}}
+
+#menu{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(16,39,54,.88),rgba(2,7,12,.97));font-family:Inter,"Segoe UI",sans-serif}
+.menu-panel{width:min(980px,94vw);max-height:90vh;overflow:auto;padding:34px;background:linear-gradient(145deg,#142b3aee,#07111bf5);border:1px solid #6fc9e855;box-shadow:0 25px 100px #000b}
+.menu-kicker{font-size:10px;letter-spacing:5px;color:#7bd7ff}.menu-title{font-size:36px;font-weight:250;letter-spacing:4px;margin:12px 0 25px}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu-btn{min-height:62px;padding:17px 20px;text-align:left;background:#102433;border:1px solid #6fc9e844;color:#e5f7ff;letter-spacing:2px;cursor:pointer;transition:.2s}
+.menu-btn:hover{background:#1b3d51;border-color:#76d8ff;transform:translateY(-1px)}
+.menu-sub{color:#8faabd;font-size:12px;line-height:1.6;margin-top:18px}
+#subpanel{margin-top:22px;border-top:1px solid #ffffff22;padding-top:20px}
+.car-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.car-card{padding:14px;background:#0a1722;border:1px solid #ffffff22;cursor:pointer;color:#eaf7ff}
+.car-card.selected{border-color:#72d7ff;background:#153449}
+.car-swatch{height:5px;margin-bottom:12px;border-radius:4px}.car-card small{display:block;color:#9bb2c2;line-height:1.7;margin-top:8px}
+.specs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.spec{padding:12px;background:#08141e;border:1px solid #ffffff18}.spec b{display:block;font-size:19px;color:#dff7ff}.spec span{font-size:9px;letter-spacing:2px;color:#8da9bb}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.setting{padding:12px;background:#0b1a26;color:#b8cbd8;font-size:12px}.setting select,.setting input{display:block;width:100%;margin-top:8px;padding:9px;background:#142b3a;border:1px solid #5b879c;color:#fff}
+.menu-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#radial{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:#02070a88;pointer-events:auto}
+.radial-ring{width:360px;height:360px;border:1px solid #72d7ff77;border-radius:50%;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:48px;background:radial-gradient(circle,#17394c,#06111b)}
+.radial-action{border:1px solid #ffffff35;background:#102737;color:#e7f8ff;cursor:pointer;padding:12px;font-size:12px}
+#fuelHud{position:absolute;right:34px;bottom:150px;text-align:right;font-size:11px;color:#a8c9da;letter-spacing:1px}
+@media(max-width:700px){.menu-panel{padding:20px}.car-grid{grid-template-columns:1fr 1fr}.settings-grid{grid-template-columns:1fr}.menu-title{font-size:26px}.radial-ring{width:300px;height:300px;padding:32px}}
+
 </style>
 
 </head>
 <body>
-<div id="game"></div><div id="vignette"></div><div id="loading"><div class="loadbox"><div class="loadbrand">ROAD EXPERIENCE</div><div class="loadtitle">INITIALIZING</div><div class="loadtrack"><div class="loadbar" id="loadbar"></div></div><div class="loadcaption" id="loadcaption">PREPARING VEHICLE SYSTEMS</div></div></div>
+<div id="game"></div>
+<div id="menu"><div class="menu-panel"><div class="menu-kicker">EUROPEAN ROADS · DRIVING SIMULATOR</div><div class="menu-title">ROAD EXPERIENCE</div>
+<div class="menu-grid"><button class="menu-btn" id="playMenu">▶　ИГРАТЬ</button><button class="menu-btn" id="settingsMenu">⚙　НАСТРОЙКИ</button><button class="menu-btn" id="savesMenu">▤　СОХРАНЕНИЯ</button><button class="menu-btn" id="resumeMenu">↗　ПРОДОЛЖИТЬ</button></div>
+<div id="subpanel"><div class="menu-sub">Выберите действие. Настройки и прогресс сохраняются на этом компьютере.</div></div></div></div>
+<div id="radial"><div class="radial-ring"><button class="radial-action" data-action="inspect">Осмотреть салон</button><button class="radial-action" data-action="stretch">Размяться</button><button class="radial-action" data-action="phone">Проверить телефон</button><button class="radial-action" data-action="close">Закрыть</button></div></div><div id="vignette"></div><div id="loading"><div class="loadbox"><div class="loadbrand">ROAD EXPERIENCE</div><div class="loadtitle">INITIALIZING</div><div class="loadtrack"><div class="loadbar" id="loadbar"></div></div><div class="loadcaption" id="loadcaption">PREPARING VEHICLE SYSTEMS</div></div></div>
 <div id="hud">
  <div class="top"><div class="brand">ROAD EXPERIENCE</div><div class="pill" id="weather">CLEAR · DAY</div></div>
  <div id="help">W / ↑ — ACCELERATE<br>S / ↓ — BRAKE<br>A D / ← → — STEER<br>Q / E — INDICATORS<br>R — WIPERS　 L — LIGHTS<br>C — CAMERA</div>
  <div id="status"><div class="lamp" id="leftLamp">◀ LEFT</div><div class="lamp" id="rightLamp">RIGHT ▶</div><div class="lamp" id="wiperLamp">WIPERS</div><div class="lamp" id="lightLamp">LIGHTS</div></div>
- <div id="speed"><div class="speednum"><span id="speedValue">0</span></div><div class="unit">KM / H</div><div class="gear">GEAR <span id="gearValue">N</span></div></div>
+ <div id="fuelHud">FUEL <b id="fuelValue">100%</b></div><div id="speed"><div class="speednum"><span id="speedValue">0</span></div><div class="unit">KM / H</div><div class="gear">GEAR <span id="gearValue">N</span></div></div>
  <div id="toast"></div>
 </div>
 <div id="start"><div class="panel"><div class="kicker">DRIVING SIMULATION · BUILD 01</div><h1>ROAD EXPERIENCE</h1><p>Небольшая поездка от первого лица. Устройтесь за рулём, следите за дорогой и проверяйте системы автомобиля.</p><button class="startbtn" id="startButton">НАЧАТЬ ПОЕЗДКУ →</button><div class="keys"><div><b>W / ↑</b> Газ</div><div><b>S / ↓</b> Тормоз</div><div><b>A / D</b> Рулевое управление</div><div><b>Q / E</b> Поворотники</div><div><b>R</b> Дворники</div><div><b>L</b> Фары</div><div><b>C</b> Камера</div><div><b>ESC</b> Пауза</div></div></div></div>
@@ -46,9 +73,13 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),grass);ground.rotat
 const road=new THREE.Mesh(new THREE.PlaneGeometry(14,520),asphalt);road.rotation.x=-Math.PI/2;road.position.set(0,-.02,-220);road.receiveShadow=true;scene.add(road);
 for(const x of [-6.85,6.85]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,520),mark);edge.position.set(x,.015,-220);scene.add(edge)}
 const dashes=[];for(let z=18;z>-510;z-=13){const d=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,5.5),mark);d.position.set(0,.02,z);scene.add(d);dashes.push(d)}
-const roadside=[];\nconst clouds=[];const cloudMat=new THREE.MeshStandardMaterial({color:0xe9f0f2,roughness:1,transparent:true,opacity:.72});\nfor(let i=0;i<16;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),cloudMat);puff.scale.set(3+Math.random()*3,1+Math.random()*1.1,1.8);puff.position.set(j*2.2,Math.random()*.6,0);cloud.add(puff)}cloud.position.set((Math.random()-.5)*150,25+Math.random()*25,-60-Math.random()*430);scene.add(cloud);clouds.push(cloud)}
+const roadside=[];
+const clouds=[];const cloudMat=new THREE.MeshStandardMaterial({color:0xe9f0f2,roughness:1,transparent:true,opacity:.72});
+for(let i=0;i<16;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),cloudMat);puff.scale.set(3+Math.random()*3,1+Math.random()*1.1,1.8);puff.position.set(j*2.2,Math.random()*.6,0);cloud.add(puff)}cloud.position.set((Math.random()-.5)*150,25+Math.random()*25,-60-Math.random()*430);scene.add(cloud);clouds.push(cloud)}
 function makeTree(x,z){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2.1,9),mat(0x59402c));trunk.position.y=1.05;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.13,2.25,9),mat(i===0?0x244632:0x31543b));crown.position.y=2.25+i*.83;crown.castShadow=true;g.add(crown)}g.position.set(x,0,z);scene.add(g);roadside.push(g)}
-for(let z=24;z>-510;z-=18){makeTree(-10-Math.random()*13,z);makeTree(10+Math.random()*13,z-8)}\n// Occasional road signs and reflector boards create a more believable route.\nconst signs=[];for(let z=-35;z>-490;z-=92){for(const side of [-1,1]){const sign=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,3.2,10),chrome);pole.position.y=1.6;sign.add(pole);const board=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.09),mat(0x174c43,.45,.2));board.position.y=3.15;sign.add(board);const face=new THREE.Mesh(new THREE.PlaneGeometry(.82,.5),new THREE.MeshBasicMaterial({color:0xbfe9d2}));face.position.set(0,3.15,.052);sign.add(face);sign.position.set(side*9,0,z);scene.add(sign);signs.push(sign)}}
+for(let z=24;z>-510;z-=18){makeTree(-10-Math.random()*13,z);makeTree(10+Math.random()*13,z-8)}
+// Occasional road signs and reflector boards create a more believable route.
+const signs=[];for(let z=-35;z>-490;z-=92){for(const side of [-1,1]){const sign=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,3.2,10),chrome);pole.position.y=1.6;sign.add(pole);const board=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.09),mat(0x174c43,.45,.2));board.position.y=3.15;sign.add(board);const face=new THREE.Mesh(new THREE.PlaneGeometry(.82,.5),new THREE.MeshBasicMaterial({color:0xbfe9d2}));face.position.set(0,3.15,.052);sign.add(face);sign.position.set(side*9,0,z);scene.add(sign);signs.push(sign)}}
 for(let i=0;i<18;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),mat(i%2?0x71866c:0x7d9277));hill.scale.set(18+Math.random()*18,3+Math.random()*7,8);hill.position.set((i%2?1:-1)*(28+Math.random()*35),-1.5,-180-i*18);scene.add(hill)}
 function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cylinder(parent,rt,rb,h,material,x,y,z,segments=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
@@ -162,18 +193,40 @@ const headL=new THREE.SpotLight(0xd8efff,0,48,Math.PI/7,.45,1.4);headL.position.
 const headR=headL.clone();headR.position.x=.7;headR.target.position.x=1;scene.add(headR,headR.target);
 const signalL=new THREE.PointLight(0xffa52b,0,5),signalR=signalL.clone();signalL.position.set(-1.12,.58,1.1);signalR.position.set(1.12,.58,1.1);cockpit.add(signalL,signalR);
 let speed=0,steer=0,offset=0,started=false,paused=false,indicator=0,wipersOn=false,lightsOn=false,wiperPhase=0,camMode=0,blink=0,velocity=0,yaw=0,verticalBob=0;
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.repeat)return;const k=e.key.toLowerCase();if(k==='q')indicator=indicator===-1?0:-1;if(k==='e')indicator=indicator===1?0:1;if(k==='r'){wipersOn=!wipersOn;toast(wipersOn?'WIPERS ON':'WIPERS OFF')}if(k==='l'){lightsOn=!lightsOn;headL.intensity=headR.intensity=lightsOn?3.5:0;toast(lightsOn?'HEADLIGHTS ON':'HEADLIGHTS OFF')}if(k==='c'){camMode=(camMode+1)%2;toast(camMode?'EXTERIOR CAMERA':'COCKPIT CAMERA')}if(k==='escape'&&started){paused=!paused;toast(paused?'PAUSED':'RESUMED')}});
+const carCatalog=[
+{name:'CITY 1.2',price:'€8 900',hp:84,top:165,weight:1080,drive:'FWD',fuel:5.4,color:0x5c8793},
+{name:'HATCH 1.6',price:'€14 500',hp:125,top:195,weight:1240,drive:'FWD',fuel:6.2,color:0x9a493b},
+{name:'TOURING 2.0',price:'€24 900',hp:190,top:225,weight:1510,drive:'RWD',fuel:7.1,color:0x3e718e},
+{name:'EXECUTIVE 2.0T',price:'€36 000',hp:245,top:245,weight:1640,drive:'AWD',fuel:8.2,color:0x273b50},
+{name:'GRAND TOURER',price:'€52 000',hp:310,top:265,weight:1720,drive:'RWD',fuel:9.4,color:0x6a6b70},
+{name:'SPORT V8',price:'€89 000',hp:450,top:295,weight:1810,drive:'AWD',fuel:11.8,color:0x8c3029},
+{name:'HYPER GT',price:'€145 000',hp:620,top:325,weight:1690,drive:'AWD',fuel:13.5,color:0x285e75}
+];
+let selectedCar=2,fuel=100;const savedSettings=JSON.parse(localStorage.getItem('reSettings')||'{}');
+function renderCarSelect(){const p=document.querySelector('#subpanel');p.innerHTML='<h3>ВЫБОР АВТОМОБИЛЯ</h3><div class="car-grid">'+carCatalog.map((c,i)=>'<div class="car-card '+(i===selectedCar?'selected':'')+'" data-car="'+i+'"><div class="car-swatch" style="background:#'+c.color.toString(16).padStart(6,'0')+'"></div><b>'+c.name+'</b><small>'+c.price+'<br>'+c.hp+' л.с. · '+c.top+' км/ч</small></div>').join('')+'</div><div id="carSpecs"></div><div class="menu-actions"><button class="menu-btn" id="confirmCar">НАЧАТЬ ПОЕЗДКУ →</button><button class="menu-btn" id="backMenu">НАЗАД</button></div>';p.querySelectorAll('[data-car]').forEach(el=>el.onclick=()=>{selectedCar=+el.dataset.car;renderCarSelect()});const c=carCatalog[selectedCar];p.querySelector('#carSpecs').innerHTML='<div class="specs">'+[['МОЩНОСТЬ',c.hp+' л.с.'],['МАКС. СКОРОСТЬ',c.top+' км/ч'],['МАССА',c.weight+' кг'],['ПРИВОД',c.drive],['РАСХОД',c.fuel+' л/100 км'],['ЦЕНА',c.price]].map(x=>'<div class="spec"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+'</div>';p.querySelector('#confirmCar').onclick=startDrive;p.querySelector('#backMenu').onclick=renderMainMenu}
+function renderMainMenu(){document.querySelector('#subpanel').innerHTML='<div class="menu-sub">Выберите действие. Настройки и прогресс сохраняются на этом компьютере.</div>'}
+function startDrive(){const c=carCatalog[selectedCar];carPaint.color.setHex(c.color);fuel=100;started=true;paused=false;document.querySelector('#menu').style.display='none';document.querySelector('#start').style.display='none';toast('SELECTED: '+c.name)}
+function openSettings(){const p=document.querySelector('#subpanel');p.innerHTML='<h3>НАСТРОЙКИ</h3><div class="settings-grid"><label class="setting">Качество графики<select id="quality"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option><option value="ultra">Ультра</option></select></label><label class="setting">Разрешение рендера<select id="resolution"><option value="0.65">65%</option><option value="0.85">85%</option><option value="1">100%</option></select></label><label class="setting">Громкость звука<input id="volume" type="range" min="0" max="100" value="70"></label><label class="setting">Управление<select id="control"><option value="wasd">WASD + стрелки</option><option value="arrows">Стрелки</option></select></label></div><div class="menu-actions"><button class="menu-btn" id="applySettings">ПРИМЕНИТЬ</button><button class="menu-btn" id="backMenu">НАЗАД</button></div>';for(const id of ['quality','resolution','volume','control'])if(savedSettings[id]!=null)p.querySelector('#'+id).value=savedSettings[id];p.querySelector('#applySettings').onclick=()=>{for(const id of ['quality','resolution','volume','control'])savedSettings[id]=p.querySelector('#'+id).value;localStorage.setItem('reSettings',JSON.stringify(savedSettings));applySettings();toast('НАСТРОЙКИ СОХРАНЕНЫ')};p.querySelector('#backMenu').onclick=renderMainMenu}
+function applySettings(){const q=savedSettings.quality||'high';renderer.shadowMap.enabled=q!=='low';sun.shadow.mapSize.set(q==='ultra'?4096:q==='high'?2048:1024,q==='ultra'?4096:q==='high'?2048:1024);renderer.setPixelRatio(Math.min(devicePixelRatio*(Number(savedSettings.resolution)||1),q==='low'?1:q==='medium'?1.25:1.75));renderer.shadowMap.needsUpdate=true}
+function showSaves(){const data=JSON.parse(localStorage.getItem('reSave')||'null');document.querySelector('#subpanel').innerHTML='<h3>СОХРАНЕНИЯ</h3><div class="menu-sub">'+(data?'Последняя поездка · '+data.car+' · '+data.fuel+'% топлива':'Сохранений пока нет')+'</div><div class="menu-actions"><button class="menu-btn" id="saveNow">СОХРАНИТЬ ПРОГРЕСС</button><button class="menu-btn" id="backMenu">НАЗАД</button></div>';document.querySelector('#saveNow').onclick=()=>{localStorage.setItem('reSave',JSON.stringify({car:carCatalog[selectedCar].name,fuel:Math.round(fuel),selectedCar}));toast('ПРОГРЕСС СОХРАНЁН')};document.querySelector('#backMenu').onclick=renderMainMenu}
+function openRadial(){if(!started||paused)return;document.querySelector('#radial').style.display='grid';paused=true}
+function closeRadial(action){document.querySelector('#radial').style.display='none';paused=false;if(action==='inspect')toast('ОСМОТР САЛОНА');if(action==='stretch')toast('ПЕРСОНАЖ РАЗМЯЛСЯ');if(action==='phone')toast('ТЕЛЕФОН ПРОВЕРЕН')}
+document.querySelector('#playMenu').onclick=renderCarSelect;document.querySelector('#settingsMenu').onclick=openSettings;document.querySelector('#savesMenu').onclick=showSaves;document.querySelector('#resumeMenu').onclick=()=>{if(started){document.querySelector('#menu').style.display='none';paused=false}else renderCarSelect()};
+document.querySelectorAll('.radial-action').forEach(b=>b.onclick=()=>closeRadial(b.dataset.action));applySettings();
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.repeat)return;const k=e.key.toLowerCase();if(k==='q')indicator=indicator===-1?0:-1;if(k==='e')indicator=indicator===1?0:1;if(k==='r'){wipersOn=!wipersOn;toast(wipersOn?'WIPERS ON':'WIPERS OFF')}if(k==='l'){lightsOn=!lightsOn;headL.intensity=headR.intensity=lightsOn?3.5:0;toast(lightsOn?'HEADLIGHTS ON':'HEADLIGHTS OFF')}if(k==='c'){camMode=(camMode+1)%2;toast(camMode?'EXTERIOR CAMERA':'COCKPIT CAMERA')}if(k==='b'){openRadial()}if(k==='escape'&&started){if(document.querySelector('#radial').style.display==='grid')closeRadial('close');else{paused=!paused;toast(paused?'PAUSED':'RESUMED')}}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1300)}
-document.querySelector('#startButton').onclick=()=>{started=true;document.querySelector('#start').style.display='none'};
+document.querySelector('#startButton').onclick=()=>{document.querySelector('#menu').style.display='grid';document.querySelector('#start').style.display='none'};
 function finishLoading(){clearInterval(loadTimer);loadbar.style.width='100%';loadcaption.textContent='SYSTEMS ONLINE';setTimeout(()=>document.querySelector('#loading').classList.add('done'),450)}
 finishLoading();
+// Keep the initial landing screen behind the new main menu until Play is selected.
+document.querySelector('#start').style.display='none';
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
 if(started&&!paused){
  const gas=keys.w||keys.arrowup,brake=keys.s||keys.arrowdown;
  const accel=(gas?15.5:0)-(brake?31:0)-(velocity*.018)-(velocity>0?.85:0);
- velocity=THREE.MathUtils.clamp(velocity+accel*dt,0,48);speed=velocity*3.6;
+ const chosen=carCatalog[selectedCar];velocity=THREE.MathUtils.clamp(velocity+accel*dt,0,chosen.top/3.6);speed=velocity*3.6;fuel=Math.max(0,fuel-(velocity/1000)*(chosen.fuel/100)*dt);if(fuel===0)velocity=Math.max(0,velocity-5*dt);document.querySelector('#fuelValue').textContent=Math.round(fuel)+'%';
  const turn=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0);
  const steerTarget=turn*(.95-Math.min(velocity/65,.42));
  steer=THREE.MathUtils.damp(steer,steerTarget,turn?4.8:3.0,dt);
@@ -182,10 +235,12 @@ if(started&&!paused){
  offset=THREE.MathUtils.clamp(offset+yaw*velocity*dt,-5.4,5.4);
  verticalBob=Math.sin(clock.elapsedTime*velocity*.22)*Math.min(velocity*.0015,.035);
  wheel.rotation.z=-steer*.62;cockpit.position.y=verticalBob;exteriorWheels.forEach(w=>{w.pivot.rotation.x+=velocity*dt*1.8});
- const flow=velocity*dt;
+ const flow=velocity*dt;if(fuel<15&&Math.floor(clock.elapsedTime)%15===0){}
  for(const car of traffic){car.position.z+=flow*.72;if(car.position.z>14){car.position.z=-390-Math.random()*100;car.position.x=[-4.1,4.1,-2,2][Math.floor(Math.random()*4)]}}
  for(const d of dashes){d.position.z+=flow;if(d.position.z>15)d.position.z=-510}
- for(const t of roadside){t.position.z+=flow;if(t.position.z>25)t.position.z=-500-Math.random()*35}\n for(const c of clouds){c.position.z+=flow*.12;if(c.position.z>35)c.position.z=-450-Math.random()*90}\n for(const sign of signs){sign.position.z+=flow;if(sign.position.z>24)sign.position.z=-490-Math.random()*60}
+ for(const t of roadside){t.position.z+=flow;if(t.position.z>25)t.position.z=-500-Math.random()*35}
+ for(const c of clouds){c.position.z+=flow*.12;if(c.position.z>35)c.position.z=-450-Math.random()*90}
+ for(const sign of signs){sign.position.z+=flow;if(sign.position.z>24)sign.position.z=-490-Math.random()*60}
  wiperPhase+=dt*(wipersOn?3.4:0);wipers.forEach((w,i)=>w.rotation.z=wipersOn?Math.sin(wiperPhase+i*.12)*.48:0);
  blink+=dt;const active=indicator!==0&&Math.floor(blink*2)%2===0;
  signalL.intensity=indicator===-1&&active?2.8:0;signalR.intensity=indicator===1&&active?2.8:0;
