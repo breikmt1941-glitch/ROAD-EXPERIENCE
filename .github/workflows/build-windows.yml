@@ -30,17 +30,21 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ROAD-EXPERIENCE-Windows
-          path: release/*.exe
+          path: |
+            release/*.exe
+            release/*.zip
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish latest EXE release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: ROAD EXPERIENCE — Latest Windows Build
+          tag_name: v0.2
+          name: ROAD EXPERIENCE — v0.2
           target_commitish: main
-          files: release/*.exe
+          files: |
+            release/*.exe
+            release/*.zip
           overwrite_files: true
           make_latest: true
           fail_on_unmatched_files: true
