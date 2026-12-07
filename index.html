@@ -52,6 +52,48 @@ for(let i=0;i<18;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,14,10
 function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cylinder(parent,rt,rb,h,material,x,y,z,segments=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 const cockpit=new THREE.Group();scene.add(cockpit);
+
+// Full exterior model for the player's vehicle (low-poly sculpted sports sedan).
+const playerCar=new THREE.Group();scene.add(playerCar);
+const carPaint=new THREE.MeshPhysicalMaterial({color:0x183e58,metalness:.82,roughness:.24,clearcoat:1,clearcoatRoughness:.12});
+const darkGlass=new THREE.MeshPhysicalMaterial({color:0x101f2a,metalness:.35,roughness:.12,transparent:true,opacity:.88});
+const lampMat=new THREE.MeshPhysicalMaterial({color:0xd9f4ff,emissive:0x8bcfff,emissiveIntensity:1.6,roughness:.15});
+const tailMat=new THREE.MeshStandardMaterial({color:0xff3026,emissive:0x8e0904,emissiveIntensity:1.1});
+function pbox(w,h,d,m,x,y,z,bevel=0){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;playerCar.add(mesh);return mesh}
+pbox(2.02,.48,4.35,carPaint,0,.62,0);
+pbox(1.86,.22,1.42,carPaint,0,.82,-1.43);
+pbox(1.92,.2,1.2,carPaint,0,.79,1.5);
+const cabin=pbox(1.62,.76,2.12,darkGlass,0,1.17,-.12);cabin.rotation.x=-.04;
+pbox(1.78,.11,1.18,carPaint,0,1.58,-.16);
+for(const side of [-1,1]){
+ const pillar=pbox(.11,.76,.13,carPaint,side*.78,1.18,-.13);pillar.rotation.z=side*-.12;
+ const sill=pbox(.12,.22,2.7,trim,side*.96,.48,0);
+ pbox(.035,.045,2.18,silver,side*1.015,.72,.03);
+ const mirror=pbox(.25,.13,.34,carPaint,side*1.04,1.12,-.78);mirror.rotation.y=side*.16;
+}
+const windshieldMesh=pbox(1.54,.66,.055,darkGlass,0,1.2,-1.12);windshieldMesh.rotation.x=-.3;
+const rearGlass=pbox(1.48,.55,.055,darkGlass,0,1.19,.96);rearGlass.rotation.x=.34;
+pbox(1.72,.08,.28,carPaint,0,1.58,.94);
+pbox(1.92,.08,.44,trim,0,.48,-2.16);
+pbox(1.92,.08,.44,trim,0,.48,2.16);
+for(const side of [-1,1]){
+ const head=pbox(.55,.17,.07,lampMat,side*.62,.77,-2.19);
+ const tail=pbox(.52,.16,.07,tailMat,side*.64,.75,2.2);
+ pbox(.18,.16,.08,chrome,side*.84,.57,-2.2);
+}
+pbox(.72,.18,.07,trim,0,.62,-2.205);
+pbox(.78,.15,.07,trim,0,.62,2.205);
+const exteriorWheels=[];
+for(const x of [-.99,.99])for(const z of [-1.42,1.42]){
+ const pivot=new THREE.Group();pivot.position.set(x,.43,z);playerCar.add(pivot);exteriorWheels.push({pivot,front:z<0});
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,32),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
+ const rim=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.235,24),silver);rim.rotation.z=Math.PI/2;pivot.add(rim);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.25,20),chrome);hub.rotation.z=Math.PI/2;pivot.add(hub);
+ for(let k=0;k<10;k++){const spoke=new THREE.Mesh(new THREE.BoxGeometry(.035,.39,.045),silver);spoke.position.y=0;spoke.rotation.z=k*Math.PI/5;pivot.add(spoke)}
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(.43,.065,8,32,Math.PI),carPaint);arch.rotation.z=Math.PI;arch.position.y=.04;arch.scale.set(1.08,1.08,1);playerCar.add(arch);arch.position.x=x;arch.position.z=z;
+}
+const roofTrim=pbox(1.56,.055,.12,silver,0,1.57,-.9);
+
 box(cockpit,2.25,.12,.82,leather,0,.48,-.25);
 box(cockpit,2.05,.10,.92,mat(0x202a32,.38,.55),0,.43,-1.02);
 box(cockpit,2.38,.11,.48,trim,0,.68,-.38);box(cockpit,2.28,.18,.38,leather,0,.54,-.34);
@@ -120,7 +162,7 @@ if(started&&!paused){
  yaw=THREE.MathUtils.damp(yaw,steer*grip*.42,2.1,dt);
  offset=THREE.MathUtils.clamp(offset+yaw*velocity*dt,-5.4,5.4);
  verticalBob=Math.sin(clock.elapsedTime*velocity*.22)*Math.min(velocity*.0015,.035);
- wheel.rotation.z=-steer*.62;cockpit.position.y=verticalBob;
+ wheel.rotation.z=-steer*.62;cockpit.position.y=verticalBob;exteriorWheels.forEach(w=>{w.pivot.rotation.x+=velocity*dt*1.8});
  const flow=velocity*dt;
  for(const car of traffic){car.position.z+=flow*.72;if(car.position.z>14){car.position.z=-390-Math.random()*100;car.position.x=[-4.1,4.1,-2,2][Math.floor(Math.random()*4)]}}
  for(const d of dashes){d.position.z+=flow;if(d.position.z>15)d.position.z=-510}
@@ -131,7 +173,7 @@ if(started&&!paused){
  document.querySelector('#leftLamp').classList.toggle('on',indicator===-1&&active);document.querySelector('#rightLamp').classList.toggle('on',indicator===1&&active);document.querySelector('#wiperLamp').classList.toggle('on',wipersOn);document.querySelector('#lightLamp').classList.toggle('on',lightsOn)
 }
 document.querySelector('#speedValue').textContent=Math.round(speed);document.querySelector('#gearValue').textContent=speed<1?'N':speed<35?'1':speed<65?'2':speed<100?'3':speed<135?'4':'5';
-if(camMode===0){camera.position.set(offset*.12,1.57+verticalBob,2.35);camera.lookAt(offset*.12+yaw*.18,1.38+verticalBob,-32);cockpit.visible=true}else{camera.position.set(offset-yaw*.8,3.25,8.5);camera.lookAt(offset*.72,.55,-28);cockpit.visible=false}
+if(camMode===0){camera.position.set(offset*.12,1.57+verticalBob,2.35);camera.lookAt(offset*.12+yaw*.18,1.38+verticalBob,-32);cockpit.visible=true;playerCar.visible=false}else{camera.position.set(offset-yaw*1.2,3.15,7.8);camera.lookAt(offset,.8,-1.2);cockpit.visible=false;playerCar.visible=true;playerCar.position.set(offset,verticalBob,0);playerCar.rotation.y=-yaw*.18;exteriorWheels.forEach(w=>{if(w.front)w.pivot.rotation.y=-steer*.42})}
 renderer.render(scene,camera)}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
