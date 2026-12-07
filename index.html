@@ -50,21 +50,48 @@ for(let i=0;i<18;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,14,10
 function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cylinder(parent,rt,rb,h,material,x,y,z,segments=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 const cockpit=new THREE.Group();scene.add(cockpit);
-box(cockpit,2.5,.18,1.05,leather,0,.49,-.25);
-box(cockpit,2.28,.13,1.05,mat(0x202a32,.38,.55),0,.46,-1.02);
-box(cockpit,2.62,.16,.62,trim,0,.76,-.38);box(cockpit,2.48,.28,.45,leather,0,.58,-.34);
-box(cockpit,.84,.025,.27,mat(0x070d12,.3,.3),.02,.86,-.45);box(cockpit,.66,.012,.19,screenMat,.02,.878,-.45);
-for(let i=0;i<4;i++)box(cockpit,.28,.055,.035,chrome,-.95+i*.63,.72,-.49);
+box(cockpit,2.25,.12,.82,leather,0,.48,-.25);
+box(cockpit,2.05,.10,.92,mat(0x202a32,.38,.55),0,.43,-1.02);
+box(cockpit,2.38,.11,.48,trim,0,.68,-.38);box(cockpit,2.28,.18,.38,leather,0,.54,-.34);
+box(cockpit,.72,.018,.23,mat(0x070d12,.3,.3),.02,.77,-.45);box(cockpit,.58,.01,.16,screenMat,.02,.783,-.45);
+for(let i=0;i<4;i++)box(cockpit,.25,.045,.03,chrome,-.88+i*.58,.66,-.49);
 for(let i=0;i<3;i++)cylinder(cockpit,.045,.045,.04,silver,-.28+i*.27,.59,-.60,16);
-box(cockpit,.84,.24,.31,trim,-.61,.91,-.55);
-for(let i=0;i<2;i++){const dial=new THREE.Mesh(new THREE.CircleGeometry(.105,32),mat(0x08141b,.25,.3));dial.position.set(-.79+i*.36,.93,-.713);cockpit.add(dial);const ring=new THREE.Mesh(new THREE.TorusGeometry(.108,.012,8,32),silver);ring.position.set(-.79+i*.36,.93,-.71);cockpit.add(ring);for(let j=0;j<9;j++){const dot=new THREE.Mesh(new THREE.CircleGeometry(.008,8),cyan);const ang=j/8*Math.PI*1.5+Math.PI*.75;dot.position.set(-.79+i*.36+Math.cos(ang)*.078,.93+Math.sin(ang)*.078,-.70);cockpit.add(dot)}}
-const wheel=new THREE.Group();wheel.position.set(-.61,.82,-.03);cockpit.add(wheel);
+box(cockpit,.78,.19,.25,trim,-.58,.81,-.55);
+for(let i=0;i<2;i++){const dial=new THREE.Mesh(new THREE.CircleGeometry(.105,32),mat(0x08141b,.25,.3));dial.position.set(-.76+i*.36,.82,-.713);cockpit.add(dial);const ring=new THREE.Mesh(new THREE.TorusGeometry(.108,.012,8,32),silver);ring.position.set(-.76+i*.36,.82,-.71);cockpit.add(ring);for(let j=0;j<9;j++){const dot=new THREE.Mesh(new THREE.CircleGeometry(.008,8),cyan);const ang=j/8*Math.PI*1.5+Math.PI*.75;dot.position.set(-.76+i*.36+Math.cos(ang)*.078,.82+Math.sin(ang)*.078,-.70);cockpit.add(dot)}}
+const wheel=new THREE.Group();wheel.position.set(-.58,.79,-.015);cockpit.add(wheel);
 wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.29,.035,12,48),rubber));cylinder(wheel,.09,.09,.075,chrome,0,0,0);
 for(let a=0;a<3;a++){const ang=a*Math.PI*2/3;const spoke=box(wheel,.035,.29,.045,silver,Math.sin(ang)*.14,Math.cos(ang)*.14,0);spoke.rotation.z=-ang}
 box(wheel,.18,.07,.045,leather,0,-.02,.035);const wheelColumn=cylinder(cockpit,.055,.075,.34,chrome,-.61,.59,.02);wheelColumn.rotation.x=Math.PI/2;
 for(const x of [-1.22,1.22]){const pillar=box(cockpit,.105,1.48,.13,trim,x,1.42,-.95);pillar.rotation.z=x*.12;box(cockpit,.13,.14,1.22,leather,x,.62,.18);box(cockpit,.32,.19,.09,trim,x*1.1,1.39,-.32);box(cockpit,.27,.14,.025,glass,x*1.1,1.4,-.375)}
 const windshield=new THREE.Mesh(new THREE.PlaneGeometry(2.28,1.28),glass);windshield.position.set(0,1.43,-1.02);windshield.rotation.x=-.12;cockpit.add(windshield);
 box(cockpit,2.5,.12,.16,trim,0,2.12,-.93);box(cockpit,.72,.92,.28,leather,.78,.88,.62).rotation.x=-.1;box(cockpit,.8,.12,.55,leather,.78,.42,.55);
+
+// Refined cabin details: door cards, armrests, center tunnel, mirror and controls.
+for(const side of [-1,1]){
+  const door=box(cockpit,.12,.42,1.28,leather,side*1.16,.52,.02);door.rotation.z=side*-.035;
+  box(cockpit,.12,.07,.78,trim,side*1.12,.73,-.03);
+  box(cockpit,.08,.035,.42,chrome,side*1.075,.79,-.03);
+  box(cockpit,.035,.18,.48,trim,side*1.08,.55,.44);
+}
+const tunnel=box(cockpit,.48,.22,.95,trim,.12,.42,.18);tunnel.rotation.x=-.06;
+box(cockpit,.38,.08,.34,leather,.12,.55,.02);
+for(let i=0;i<3;i++){const knob=cylinder(cockpit,.035,.035,.045,chrome,-.02+i*.13,.61,-.02,16);knob.rotation.x=Math.PI/2}
+const rearMirror=box(cockpit,.42,.09,.08,trim,0,1.98,-.9);
+box(cockpit,.36,.055,.018,glass,0,1.98,-.95);
+const seatBack=box(cockpit,.72,.72,.22,leather,.78,1.02,.72);seatBack.rotation.x=-.12;
+box(cockpit,.48,.22,.18,leather,.78,1.48,.78);
+for(let i=0;i<4;i++)box(cockpit,.012,.012,.42,silver,.78-.28+i*.19,.98,.59);
+const pedalA=box(cockpit,.13,.035,.22,chrome,-.15,.22,.42);pedalA.rotation.x=-.28;
+const pedalB=box(cockpit,.13,.035,.22,chrome,.08,.22,.42);pedalB.rotation.x=-.28;
+// Roadside safety rails and reflector posts add scale and depth.
+for(const side of [-1,1]){
+ const rail=box(scene,.16,.34,520,mat(0x68747a,.5,.65),side*8.15,.52,-220);
+ for(let z=18;z>-510;z-=24){
+  const post=box(scene,.09,.7,.09,chrome,side*7.65,.35,z);
+  const reflector=box(scene,.12,.12,.035,mat(0xe8e5c7,.35,.2),side*7.65,.72,z-.03);
+ }
+}
+
 const wipers=[];for(const x of [-.42,.42]){const arm=box(cockpit,.035,.025,.72,trim,x,1.02,-.94);arm.rotation.x=-.15;wipers.push(arm)}
 function makeCar(color){const g=new THREE.Group(),body=mat(color,.3,.42),win=new THREE.MeshPhysicalMaterial({color:0x182b37,roughness:.16,metalness:.35});box(g,1.85,.56,3.55,body,0,.62,0);box(g,1.55,.62,1.75,win,0,1.17,-.12);box(g,1.72,.09,1.1,body,0,1.48,-.1);for(const x of [-.96,.96])for(const z of [-1.12,1.12]){const t=cylinder(g,.34,.34,.19,rubber,x,.34,z,20);t.rotation.z=Math.PI/2;const h=cylinder(g,.17,.17,.2,chrome,x,.34,z,20);h.rotation.z=Math.PI/2}for(const x of [-.58,.58]){box(g,.28,.15,.035,red,x,.68,1.79);box(g,.28,.13,.035,mat(0xfff0ce),x,.68,-1.79)}return g}
 const traffic=[];const colors=[0x3e718e,0x963c32,0xb8b8b2,0x252a30,0x9a8b61,0x315e4d];for(let i=0;i<10;i++){const car=makeCar(colors[i%colors.length]);car.position.set([-4.1,4.1,-2,2][i%4],0,-35-i*38);scene.add(car);traffic.push(car)}
@@ -84,7 +111,7 @@ for(const t of roadside){t.position.z+=flow;if(t.position.z>25)t.position.z=-500
 wiperPhase+=dt*(wipersOn?3.4:0);wipers.forEach((w,i)=>w.rotation.z=wipersOn?Math.sin(wiperPhase+i*.12)*.48:0);
 blink+=dt;const active=indicator!==0&&Math.floor(blink*2)%2===0;document.querySelector('#leftLamp').classList.toggle('on',indicator===-1&&active);document.querySelector('#rightLamp').classList.toggle('on',indicator===1&&active);document.querySelector('#wiperLamp').classList.toggle('on',wipersOn);document.querySelector('#lightLamp').classList.toggle('on',lightsOn)}
 document.querySelector('#speedValue').textContent=Math.round(speed);document.querySelector('#gearValue').textContent=speed<1?'N':speed<35?'1':speed<65?'2':speed<100?'3':speed<135?'4':'5';
-if(camMode===0){camera.position.set(offset*.12,1.52,2.25);camera.lookAt(offset*.12,1.24,-20);cockpit.visible=true}else{camera.position.set(offset,3.5,8);camera.lookAt(offset*.5,.6,-20);cockpit.visible=false}
+if(camMode===0){camera.position.set(offset*.12,1.58,2.35);camera.lookAt(offset*.12,1.42,-32);cockpit.visible=true}else{camera.position.set(offset,3.2,8);camera.lookAt(offset*.5,.55,-28);cockpit.visible=false}
 renderer.render(scene,camera)}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
