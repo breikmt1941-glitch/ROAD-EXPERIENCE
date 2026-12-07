@@ -237,11 +237,13 @@ const streetLights=[];
 for(let z=-145;z>-470;z-=44)for(const side of [-1,1]){
  const g=new THREE.Group();cylinder(g,.065,.09,5,chrome,0,2.5,0,12);const arm=box(g,.08,.08,1.8,chrome,side*.8,4.9,0);arm.rotation.y=side*.15;const lamp=box(g,.45,.12,.55,lampMat,side*1.55,4.85,0);g.position.set(side*9.5,0,z);scene.add(g);streetLights.push(g);
 }
-const cropRows=[];
-const cropMatA=mat(0x687e3d,.95),cropMatB=mat(0x87924a,.96);
-for(let side of [-1,1])for(let row=0;row<8;row++){
- const points=[];for(let z=20;z>-520;z-=4){const x=side*(17+row*2.1);const crop=new THREE.Group();for(let j=0;j<3;j++){const stem=new THREE.Mesh(new THREE.ConeGeometry(.12,.95,5),j%2?cropMatA:cropMatB);stem.position.set((Math.random()-.5)*.4,.46,(Math.random()-.5)*.4);crop.add(stem)}crop.position.set(x,0,z);scene.add(crop);points.push(crop)}cropRows.push(...points);
-}
+// Dense farmland rendered as instanced geometry: thousands of plants in only two draw calls.
+const cropMatA=mat(0x687e3d,.96),cropMatB=mat(0x87924a,.97),cropGeo=new THREE.ConeGeometry(.105,.82,5);
+const cropData=[];for(let side of [-1,1])for(let row=0;row<8;row++)for(let z=18;z>-520;z-=3.8)cropData.push({x:side*(17+row*2.1)+(Math.random()-.5)*.5,z:z+(Math.random()-.5)*1.2,phase:Math.random()*6.28,scale:.7+Math.random()*.7});
+const cropA=new THREE.InstancedMesh(cropGeo,cropMatA,Math.ceil(cropData.length/2)),cropB=new THREE.InstancedMesh(cropGeo,cropMatB,Math.floor(cropData.length/2));
+cropA.instanceMatrix.setUsage(THREE.DynamicDrawUsage);cropB.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(cropA,cropB);
+const cropDummy=new THREE.Object3D();
+function updateCropInstances(flow,time){let ai=0,bi=0;for(let i=0;i<cropData.length;i++){const c=cropData[i];c.z+=flow;if(c.z>24)c.z=-520+Math.random()*8;cropDummy.position.set(c.x,.4,c.z);cropDummy.rotation.set(0,0,Math.sin(time*1.35+c.phase)*.055);cropDummy.scale.setScalar(c.scale);cropDummy.updateMatrix();if(i%2===0)cropA.setMatrixAt(ai++,cropDummy.matrix);else cropB.setMatrixAt(bi++,cropDummy.matrix)}cropA.instanceMatrix.needsUpdate=true;cropB.instanceMatrix.needsUpdate=true}
 
 
 const traffic=[];const colors=[0x3e718e,0x963c32,0xb8b8b2,0x252a30,0x9a8b61,0x315e4d,0x8c3029];for(let i=0;i<14;i++){const car=makeCar(colors[i%colors.length],i%4);car.position.set([-4.1,4.1,-2,2][i%4],0,-35-i*38);scene.add(car);traffic.push(car)}
@@ -296,7 +298,7 @@ if(started&&!paused){
  for(const d of dashes){d.position.z+=flow;if(d.position.z>15)d.position.z=-510}
  for(const t of roadside){t.position.z+=flow;t.rotation.z=Math.sin(clock.elapsedTime*.7+t.position.x)*.012;if(t.position.z>25)t.position.z=-500-Math.random()*35}
  for(const c of clouds){c.position.z+=flow*.12;c.position.x+=Math.sin(clock.elapsedTime*.08+c.position.y)*dt*.18;if(c.position.z>35)c.position.z=-450-Math.random()*90}
- for(const sign of signs){sign.position.z+=flow;if(sign.position.z>24)sign.position.z=-490-Math.random()*60}for(const st of fuelStations){st.position.z+=flow;if(st.position.z>30)st.position.z=-430-Math.random()*120}for(const h of village){h.position.z+=flow;if(h.position.z>40)h.position.z=-470-Math.random()*90}for(const l of streetLights){l.position.z+=flow;if(l.position.z>30)l.position.z=-470-Math.random()*100}for(const c of cropRows){c.position.z+=flow;if(c.position.z>25)c.position.z=-510-Math.random()*25;c.rotation.z=Math.sin(clock.elapsedTime*1.6+c.position.z)*.035}
+ for(const sign of signs){sign.position.z+=flow;if(sign.position.z>24)sign.position.z=-490-Math.random()*60}for(const st of fuelStations){st.position.z+=flow;if(st.position.z>30)st.position.z=-430-Math.random()*120}for(const h of village){h.position.z+=flow;if(h.position.z>40)h.position.z=-470-Math.random()*90}for(const l of streetLights){l.position.z+=flow;if(l.position.z>30)l.position.z=-470-Math.random()*100}updateCropInstances(flow,clock.elapsedTime)
  wiperPhase+=dt*(wipersOn?3.4:0);wipers.forEach((w,i)=>w.rotation.z=wipersOn?Math.sin(wiperPhase+i*.12)*.48:0);
  blink+=dt;const active=indicator!==0&&Math.floor(blink*2)%2===0;
  signalL.intensity=indicator===-1&&active?2.8:0;signalR.intensity=indicator===1&&active?2.8:0;
