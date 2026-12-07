@@ -14,13 +14,13 @@
 #start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(10,25,38,.68),rgba(2,7,12,.94));z-index:5}
 .panel{width:min(560px,calc(100% - 36px));padding:42px;border:1px solid #7bc9ee44;background:linear-gradient(145deg,#101e2bdc,#07101beF);box-shadow:0 25px 100px #0009}
 .kicker{font-size:10px;letter-spacing:5px;color:#73c9ef}.panel h1{font-size:42px;letter-spacing:3px;font-weight:300;margin:15px 0 8px}.panel p{color:#9bb0c2;font-size:14px;line-height:1.6}.startbtn{margin-top:22px;border:1px solid #78d7ff;background:#54c9f51a;color:#dff7ff;padding:14px 25px;letter-spacing:3px;font-size:11px;cursor:pointer}.startbtn:hover{background:#54c9f544}.keys{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:25px;color:#91a7b9;font-size:11px}.keys b{color:#e4f5ff;font-weight:500;display:inline-block;min-width:40px}
-#toast{position:absolute;top:85px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:#b9eaff;opacity:0;transition:opacity .2s}
+#loading{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#183449,#050a10 72%);transition:opacity .55s ease,visibility .55s ease}#loading.done{opacity:0;visibility:hidden}.loadbox{width:min(440px,calc(100% - 44px));text-align:center}.loadbrand{font-size:11px;letter-spacing:7px;color:#8fdcff}.loadtitle{font-size:34px;font-weight:200;letter-spacing:5px;margin:18px 0 28px}.loadtrack{height:2px;background:#ffffff20;overflow:hidden}.loadbar{height:100%;width:0;background:#7cddff;box-shadow:0 0 18px #65d8ff;transition:width .25s}.loadcaption{font-size:10px;letter-spacing:3px;color:#7f9caf;margin-top:14px}#toast{position:absolute;top:85px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:#b9eaff;opacity:0;transition:opacity .2s}
 @media(max-width:650px){.panel{padding:26px}.panel h1{font-size:30px}.speednum{font-size:54px}#help{display:none}.top{top:12px;left:12px}.speednum{font-size:50px}#status{left:12px;bottom:12px;gap:4px}.lamp{padding:7px;font-size:9px}}
 </style>
 
 </head>
 <body>
-<div id="game"></div><div id="vignette"></div>
+<div id="game"></div><div id="vignette"></div><div id="loading"><div class="loadbox"><div class="loadbrand">ROAD EXPERIENCE</div><div class="loadtitle">INITIALIZING</div><div class="loadtrack"><div class="loadbar" id="loadbar"></div></div><div class="loadcaption" id="loadcaption">PREPARING VEHICLE SYSTEMS</div></div></div>
 <div id="hud">
  <div class="top"><div class="brand">ROAD EXPERIENCE</div><div class="pill" id="weather">CLEAR · DAY</div></div>
  <div id="help">W / ↑ — ACCELERATE<br>S / ↓ — BRAKE<br>A D / ← → — STEER<br>Q / E — INDICATORS<br>R — WIPERS　 L — LIGHTS<br>C — CAMERA</div>
@@ -32,9 +32,11 @@
 <script type="module">
 import * as THREE from 'three';
 const root=document.querySelector('#game');
+const loadbar=document.querySelector('#loadbar'),loadcaption=document.querySelector('#loadcaption');
+let loadProgress=0;const loadTimer=setInterval(()=>{loadProgress=Math.min(92,loadProgress+Math.random()*9+3);loadbar.style.width=loadProgress+'%';loadcaption.textContent=loadProgress<35?'LOADING ENVIRONMENT':loadProgress<70?'INITIALIZING VEHICLE SYSTEMS':'OPTIMIZING GRAPHICS'},110);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ebdce);scene.fog=new THREE.Fog(0x9ebdce,90,360);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,600);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdff2ff,0x59634a,2.2));
 const sun=new THREE.DirectionalLight(0xffedcf,2.7);sun.position.set(-35,70,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
 const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -97,21 +99,39 @@ function makeCar(color){const g=new THREE.Group(),body=mat(color,.3,.42),win=new
 const traffic=[];const colors=[0x3e718e,0x963c32,0xb8b8b2,0x252a30,0x9a8b61,0x315e4d];for(let i=0;i<10;i++){const car=makeCar(colors[i%colors.length]);car.position.set([-4.1,4.1,-2,2][i%4],0,-35-i*38);scene.add(car);traffic.push(car)}
 const headL=new THREE.SpotLight(0xd8efff,0,48,Math.PI/7,.45,1.4);headL.position.set(-.7,.58,1.4);headL.target.position.set(-1,.1,-20);scene.add(headL,headL.target);
 const headR=headL.clone();headR.position.x=.7;headR.target.position.x=1;scene.add(headR,headR.target);
-let speed=0,steer=0,offset=0,started=false,paused=false,indicator=0,wipersOn=false,lightsOn=false,wiperPhase=0,camMode=0,blink=0;
+const signalL=new THREE.PointLight(0xffa52b,0,5),signalR=signalL.clone();signalL.position.set(-1.12,.58,1.1);signalR.position.set(1.12,.58,1.1);cockpit.add(signalL,signalR);
+let speed=0,steer=0,offset=0,started=false,paused=false,indicator=0,wipersOn=false,lightsOn=false,wiperPhase=0,camMode=0,blink=0,velocity=0,yaw=0,verticalBob=0;
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.repeat)return;const k=e.key.toLowerCase();if(k==='q')indicator=indicator===-1?0:-1;if(k==='e')indicator=indicator===1?0:1;if(k==='r'){wipersOn=!wipersOn;toast(wipersOn?'WIPERS ON':'WIPERS OFF')}if(k==='l'){lightsOn=!lightsOn;headL.intensity=headR.intensity=lightsOn?3.5:0;toast(lightsOn?'HEADLIGHTS ON':'HEADLIGHTS OFF')}if(k==='c'){camMode=(camMode+1)%2;toast(camMode?'EXTERIOR CAMERA':'COCKPIT CAMERA')}if(k==='escape'&&started){paused=!paused;toast(paused?'PAUSED':'RESUMED')}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1300)}
 document.querySelector('#startButton').onclick=()=>{started=true;document.querySelector('#start').style.display='none'};
+function finishLoading(){clearInterval(loadTimer);loadbar.style.width='100%';loadcaption.textContent='SYSTEMS ONLINE';setTimeout(()=>document.querySelector('#loading').classList.add('done'),450)}
+finishLoading();
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
-if(started&&!paused){const gas=keys.w||keys.arrowup,brake=keys.s||keys.arrowdown;speed+=gas?dt*19:0;speed-=brake?dt*42:dt*3.2;speed=THREE.MathUtils.clamp(speed,0,160);const turn=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0);steer=THREE.MathUtils.damp(steer,turn,.13,dt);offset=THREE.MathUtils.clamp(offset+steer*dt*(1+speed*.016),-4.9,4.9);wheel.rotation.z=-steer*.5;const flow=speed*dt*.42;
-for(const car of traffic){car.position.z+=flow;if(car.position.z>14){car.position.z=-390-Math.random()*100;car.position.x=[-4.1,4.1,-2,2][Math.floor(Math.random()*4)]}}
-for(const d of dashes){d.position.z+=flow;if(d.position.z>15)d.position.z=-510}
-for(const t of roadside){t.position.z+=flow;if(t.position.z>25)t.position.z=-500-Math.random()*35}
-wiperPhase+=dt*(wipersOn?3.4:0);wipers.forEach((w,i)=>w.rotation.z=wipersOn?Math.sin(wiperPhase+i*.12)*.48:0);
-blink+=dt;const active=indicator!==0&&Math.floor(blink*2)%2===0;document.querySelector('#leftLamp').classList.toggle('on',indicator===-1&&active);document.querySelector('#rightLamp').classList.toggle('on',indicator===1&&active);document.querySelector('#wiperLamp').classList.toggle('on',wipersOn);document.querySelector('#lightLamp').classList.toggle('on',lightsOn)}
+if(started&&!paused){
+ const gas=keys.w||keys.arrowup,brake=keys.s||keys.arrowdown;
+ const accel=(gas?15.5:0)-(brake?31:0)-(velocity*.018)-(velocity>0?.85:0);
+ velocity=THREE.MathUtils.clamp(velocity+accel*dt,0,48);speed=velocity*3.6;
+ const turn=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0);
+ const steerTarget=turn*(.95-Math.min(velocity/65,.42));
+ steer=THREE.MathUtils.damp(steer,steerTarget,turn?4.8:3.0,dt);
+ const grip=THREE.MathUtils.clamp(velocity/8,0,1);
+ yaw=THREE.MathUtils.damp(yaw,steer*grip*.42,2.1,dt);
+ offset=THREE.MathUtils.clamp(offset+yaw*velocity*dt,-5.4,5.4);
+ verticalBob=Math.sin(clock.elapsedTime*velocity*.22)*Math.min(velocity*.0015,.035);
+ wheel.rotation.z=-steer*.62;cockpit.position.y=verticalBob;
+ const flow=velocity*dt;
+ for(const car of traffic){car.position.z+=flow*.72;if(car.position.z>14){car.position.z=-390-Math.random()*100;car.position.x=[-4.1,4.1,-2,2][Math.floor(Math.random()*4)]}}
+ for(const d of dashes){d.position.z+=flow;if(d.position.z>15)d.position.z=-510}
+ for(const t of roadside){t.position.z+=flow;if(t.position.z>25)t.position.z=-500-Math.random()*35}
+ wiperPhase+=dt*(wipersOn?3.4:0);wipers.forEach((w,i)=>w.rotation.z=wipersOn?Math.sin(wiperPhase+i*.12)*.48:0);
+ blink+=dt;const active=indicator!==0&&Math.floor(blink*2)%2===0;
+ signalL.intensity=indicator===-1&&active?2.8:0;signalR.intensity=indicator===1&&active?2.8:0;
+ document.querySelector('#leftLamp').classList.toggle('on',indicator===-1&&active);document.querySelector('#rightLamp').classList.toggle('on',indicator===1&&active);document.querySelector('#wiperLamp').classList.toggle('on',wipersOn);document.querySelector('#lightLamp').classList.toggle('on',lightsOn)
+}
 document.querySelector('#speedValue').textContent=Math.round(speed);document.querySelector('#gearValue').textContent=speed<1?'N':speed<35?'1':speed<65?'2':speed<100?'3':speed<135?'4':'5';
-if(camMode===0){camera.position.set(offset*.12,1.58,2.35);camera.lookAt(offset*.12,1.42,-32);cockpit.visible=true}else{camera.position.set(offset,3.2,8);camera.lookAt(offset*.5,.55,-28);cockpit.visible=false}
+if(camMode===0){camera.position.set(offset*.12,1.57+verticalBob,2.35);camera.lookAt(offset*.12+yaw*.18,1.38+verticalBob,-32);cockpit.visible=true}else{camera.position.set(offset-yaw*.8,3.25,8.5);camera.lookAt(offset*.72,.55,-28);cockpit.visible=false}
 renderer.render(scene,camera)}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
